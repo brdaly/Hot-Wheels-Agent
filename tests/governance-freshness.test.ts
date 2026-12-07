@@ -355,7 +355,7 @@ describe("retail price snapshots", () => {
     const report = formatReport(collectExpired(EMPTY_CATALOG, CURRENT_MANIFEST, at("2026-10-19"), snapshots));
     expect(report).not.toMatch(/within their re-review window/);
     expect(report).toMatch(/Retail price snapshots \(2 stale\)/);
-    expect(report).toMatch(/evaluateIrelandPrice/);
+    expect(report).toMatch(/evaluateIrishPrice/);
   });
 
   it("says nothing about snapshots when none are stale", () => {

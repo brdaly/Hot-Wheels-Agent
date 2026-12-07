@@ -83,7 +83,7 @@ export function collectExpired(catalog, manifest, asOf, snapshots = []) {
   // appearing in this report. `snapshotFreshness` in lib/pricing.ts marks a
   // snapshot stale when its date is invalid, in the future, or its age exceeds
   // RETAIL_SNAPSHOT_TTL_DAYS, and
-  // `evaluateUSPrice`/`evaluateIrelandPrice` then short-circuit to verdict
+  // `evaluateUSPrice`/`evaluateIrishPrice` then short-circuit to verdict
   // "unknown" before any benchmark comparison -- for every price, every
   // category, in that market.
   const staleSnapshots = snapshots
@@ -163,8 +163,10 @@ export function formatReport(expired) {
     "These are fail-closed controls, so each expiry below withholds a result the",
     "application would otherwise give. An expired catalog entry makes",
     "`findChaseReference` answer `source_expired` instead of an exact product",
-    "code. A stale retail snapshot makes `evaluateUSPrice` and",
-    "`evaluateIrelandPrice` answer `unknown` for every price in that market.",
+    "code. A stale retail snapshot makes that market's gate answer `unknown`",
+    "for every price in it: `evaluateUSPrice`, which the analyze route calls,",
+    "and `evaluateIrishPrice`, which has no caller yet -- so an Irish expiry",
+    "withholds nothing user-visible until that gate is wired in.",
     "Re-dating without re-reading the source turns the control into a rubber",
     "stamp, so each entry below needs its facts re-verified at the source.",
     "",

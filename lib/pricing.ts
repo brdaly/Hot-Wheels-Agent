@@ -18,6 +18,23 @@ function snapshotFreshness(asOf: string, now = new Date()) {
   };
 }
 
+/**
+ * The governed retail snapshots, re-exported so consumers do not import the JSON
+ * directly. `scripts/governance-freshness.mjs` discovers snapshots by scanning this
+ * file's own imports, so a `data/*-retail-*.json` import anywhere else is invisible
+ * to that fail-closed control: `app/api/prices/route.ts` once served a snapshot 76
+ * days older than the gated one for exactly that reason. The invariant that every
+ * direct import names the same file this module imports is pinned in
+ * tests/pricing.test.ts.
+ */
+export const US_RETAIL_SNAPSHOT = unitedStates;
+export const IE_RETAIL_SNAPSHOT = ireland;
+
+/** Freshness of the US snapshot under the same TTL the price gate enforces. */
+export function usRetailSnapshotFreshness(now = new Date()) {
+  return snapshotFreshness(unitedStates.asOf, now);
+}
+
 function evaluateBenchmark(
   row: USBenchmark | IrelandBenchmark | undefined,
   price: number | null | undefined,
