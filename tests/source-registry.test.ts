@@ -18,6 +18,20 @@ describe("collector source registry", () => {
     expect(new Set(SOURCE_CATALOG.sources.map((source) => source.id)).size).toBe(8);
   });
 
+  it("applies the review interval approved for each reference", () => {
+    const days = SOURCE_CATALOG.sources.map(({ id, freshness }) => [id, freshness.cadenceDays]);
+    expect(Object.fromEntries(days)).toEqual({
+      "hwtreasure-t-hunts": 30,
+      "hwtreasure-complete-sets": 90,
+      "hwtreasure-chase-cars": 30,
+      "hwtreasure-checklist": 30,
+      "hwtreasure-glossary": 365,
+      "orange-track-casting-database": 90,
+      "orange-track-master-2026": 30,
+      "orange-track-master-2027": 14,
+    });
+  });
+
   it("fails closed on attribution, media reuse, wholesale copying, and market value", () => {
     expect(SOURCE_CATALOG.governance.marketValuationEligible).toBe(false);
     for (const source of SOURCE_CATALOG.sources) {
