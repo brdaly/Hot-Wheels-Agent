@@ -53,6 +53,10 @@ function chaseSourcesAreCurrent(status: Extract<ChaseStatus, "regular_th" | "sup
   );
 }
 
+export function huntMapIsCurrent(asOf = new Date()) {
+  return chaseSourcesAreCurrent("regular_th", asOf) && chaseSourcesAreCurrent("super_th", asOf);
+}
+
 export function findChaseReference(identification: Identification, asOf = new Date()) {
   const chase = identification.chaseStatus;
   if (!["regular_th", "super_th"].includes(chase)) {

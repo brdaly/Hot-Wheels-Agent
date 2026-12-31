@@ -43,14 +43,15 @@ jobs:
             --jq "map(select(.title == \"$TITLE\")) | .[0].number // empty")"
           if [ -n "$number" ]; then
             gh issue edit "$number" --body-file governance-freshness.md
-            gh issue comment "$number" --body "Still overdue on $(date -u +%Y-%m-%d). The list above has been refreshed from this run."
           else
             gh issue create --title "$TITLE" --body-file governance-freshness.md
           fi
 
-      # Nothing else closes it. Without this the issue stays open forever with a
-      # stale overdue report while the weekly check is green, which teaches the
-      # reader to ignore the issue and then to ignore the next real one.
+      - run: npm test -- tests/source-registry.test.ts tests/collector-reference.test.ts tests/source-freshness-current.test.ts tests/governance-freshness.test.ts
+        env:
+          CI_SOURCE_REVIEW: "true"
+
+      # Keep one current report. Only comment when the review is complete.
       - name: Close the source review issue once nothing is overdue
         if: steps.freshness.outcome == 'success'
         env:
@@ -62,13 +63,9 @@ jobs:
             --jq "map(select(.title == \"$TITLE\")) | .[0].number // empty")"
           if [ -n "$number" ]; then
             gh issue comment "$number" \
-              --body "Every governed input is back within its re-review window as of $(date -u +%Y-%m-%d). Closing; the daily job will reopen this if anything expires again."
+              --body "Every governed input is back within its re-review window as of $(date -u +%Y-%m-%d). The daily job will open another issue if a review lapses."
             gh issue close "$number" --reason completed
           fi
-
-      - run: npm test -- tests/source-registry.test.ts tests/collector-reference.test.ts tests/source-freshness-current.test.ts tests/governance-freshness.test.ts
-        env:
-          CI_SOURCE_REVIEW: "true"
 
       - name: Fail when a governed input is past re-review
         if: steps.freshness.outcome == 'failure'

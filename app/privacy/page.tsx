@@ -52,11 +52,18 @@ export default function PrivacyPage() {
           <section>
             <h2>Reference media</h2>
             <p>
-              Chase Grid photographs are requested directly from the credited publisher&apos;s image host; Daly Ventures
-              does not upload or proxy those files. The publisher may receive the visitor&apos;s IP address and browser
-              information when the image loads, while the application sends no referrer. Attribution and a source link
-              do not transfer image rights. A separately hosted Daly Ventures rendition remains eligible for display
-              only after its permission or license evidence and review status have been recorded.
+              The Chase Grid displays a locally hosted placeholder. Viewing the grid does not load a publisher&apos;s
+              photographs. Opening a credited link takes you to the publisher&apos;s website, where its own privacy
+              practices apply. Daly Ventures requires documented permission and review before hosting a photograph.
+            </p>
+          </section>
+
+          <section>
+            <h2>Analytics</h2>
+            <p>
+              The public demo and owner workspace include Vercel Web Analytics to count page views. The production
+              script uses <code>/_vercel/insights/script.js</code> by default. The site also permits analytics
+              requests to <code>va.vercel-scripts.com</code> and <code>va.vercel-analytics.com</code>.
             </p>
           </section>
 

@@ -5,8 +5,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { collectExpired, formatReport } from "../scripts/governance-freshness.mjs";
 import { SOURCE_CATALOG, sourceFreshness } from "../lib/source-registry";
-import { evaluateUSPrice } from "../lib/pricing";
-import usRetail from "../data/us-retail-2026-11-11.json";
+import { evaluateUSPrice, US_RETAIL_SNAPSHOT as usRetail } from "../lib/pricing";
 import manifest from "../data/media-manifest.json";
 
 const CATALOG = SOURCE_CATALOG as unknown as { sources: readonly Record<string, unknown>[] };
@@ -98,6 +97,13 @@ describe("collectExpired", () => {
 
     expect(collectExpired(REVIEW_CATALOG, REVIEW_MANIFEST, at("2026-08-31")).sources.map((s) => s.id)).not.toContain(entry!.id);
     expect(collectExpired(REVIEW_CATALOG, REVIEW_MANIFEST, at("2026-09-01")).sources.map((s) => s.id)).toContain(entry!.id);
+  });
+
+  it("flags a future review without reporting negative overdue days", () => {
+    const future = { ...REVIEW_CATALOG.sources[0], retrievedOn: "2026-08-28" };
+    const report = collectExpired({ sources: [future] }, REVIEW_MANIFEST, at("2026-08-27"));
+    expect(report.sources).toMatchObject([{ futureReview: "2026-08-28", daysOverdue: 0 }]);
+    expect(formatReport(report)).toContain("future date 2026-08-28");
   });
 
   it("counts days overdue from the expiry date", () => {
@@ -327,10 +333,10 @@ describe("retail price snapshots", () => {
   it("reports a future observation that the runtime price gate refuses", () => {
     const observed = at(usRetail.asOf);
     const yesterday = new Date(observed.getTime() - 86_400_000);
-    expect(evaluateUSPrice("five_pack", 6.19, "USD", yesterday).verdict).toBe("unknown");
+    expect(evaluateUSPrice("five_pack", 5.69, "USD", yesterday).verdict).toBe("unknown");
 
     const report = collectExpired(EMPTY_CATALOG, CURRENT_MANIFEST, yesterday, [{
-      file: "data/us-retail-2026-11-11.json", market: "unitedStates", asOf: usRetail.asOf, ttlDays: 45, ageDays: -1,
+      file: `data/us-retail-${usRetail.asOf}.json`, market: "unitedStates", asOf: usRetail.asOf, ttlDays: 45, ageDays: -1,
     }]);
     expect(report.snapshots).toMatchObject([{ reason: "future_date", ageDays: -1, daysOverdue: null }]);
     expect(formatReport(report)).toContain("future date");
@@ -355,7 +361,7 @@ describe("retail price snapshots", () => {
     const report = formatReport(collectExpired(EMPTY_CATALOG, CURRENT_MANIFEST, at("2026-10-19"), snapshots));
     expect(report).not.toMatch(/within their re-review window/);
     expect(report).toMatch(/Retail price snapshots \(2 stale\)/);
-    expect(report).toMatch(/evaluateIrelandPrice/);
+    expect(report).toMatch(/evaluateIrishPrice/);
   });
 
   it("says nothing about snapshots when none are stale", () => {

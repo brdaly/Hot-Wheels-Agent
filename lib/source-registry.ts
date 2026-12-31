@@ -13,7 +13,8 @@ function isoDate(value: Date): string {
 }
 
 export function sourceFreshness(source: SourceRecord, asOf = new Date()): SourceFreshness {
-  return isoDate(asOf) <= source.freshness.expiresOn ? "current" : "expired";
+  const day = isoDate(asOf);
+  return source.retrievedOn <= day && day <= source.freshness.expiresOn ? "current" : "expired";
 }
 
 export function findSourceByUrl(url: string): SourceRecord | undefined {

@@ -1,5 +1,5 @@
-import ireland from "../data/ireland-retail-2026-11-11.json";
-import unitedStates from "../data/us-retail-2026-11-11.json";
+import ireland from "../data/ireland-retail-2026-12-31.json";
+import unitedStates from "../data/us-retail-2026-12-31.json";
 import type { CarObservation, PhotoAnalysis, ProductCategory } from "./analysis-schema";
 
 export const PRICE_POLICY_VERSION = "retail-gate-v2.0";
@@ -16,6 +16,23 @@ function snapshotFreshness(asOf: string, now = new Date()) {
     ageDays,
     status: ageDays >= 0 && ageDays <= RETAIL_SNAPSHOT_TTL_DAYS ? "current" as const : "stale" as const,
   };
+}
+
+/**
+ * The governed retail snapshots, re-exported so consumers do not import the JSON
+ * directly. `scripts/governance-freshness.mjs` discovers snapshots by scanning this
+ * file's own imports, so a `data/*-retail-*.json` import anywhere else is invisible
+ * to that fail-closed control: `app/api/prices/route.ts` once served a snapshot 76
+ * days older than the gated one for exactly that reason. The invariant that every
+ * direct import names the same file this module imports is pinned in
+ * tests/governed-data-consistency.test.ts.
+ */
+export const US_RETAIL_SNAPSHOT = unitedStates;
+export const IE_RETAIL_SNAPSHOT = ireland;
+
+/** Freshness of the US snapshot under the same TTL the price gate enforces. */
+export function usRetailSnapshotFreshness(now = new Date()) {
+  return snapshotFreshness(unitedStates.asOf, now);
 }
 
 function evaluateBenchmark(

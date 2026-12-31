@@ -43,6 +43,8 @@ describe("collector source registry", () => {
       retrievedOn: "2026-08-28",
       freshness: { ...source!.freshness, cadenceDays: 3, expiresOn: "2026-08-31" },
     };
+    expect(sourceFreshness(fixture, new Date("2026-08-27T23:59:59Z"))).toBe("expired");
+    expect(sourceFreshness(fixture, new Date("2026-08-28T00:00:00Z"))).toBe("current");
     expect(sourceFreshness(fixture, new Date("2026-08-31T23:59:59.999Z"))).toBe("current");
     expect(sourceFreshness(fixture, new Date("2026-09-01T00:00:00Z"))).toBe("expired");
   });
@@ -50,7 +52,7 @@ describe("collector source registry", () => {
   it("allows only in-scope claims from a current review", () => {
     const source = findSourceByUrl("https://orangetrackdiecast.com/hot-wheels-casting-database/");
     expect(source).toBeDefined();
-    expect(sourceMaySupport(source!, "casting_debut_year", new Date("2026-08-28T00:00:00Z"))).toBe(true);
-    expect(sourceMaySupport(source!, "market_valuation", new Date("2026-08-28T00:00:00Z"))).toBe(false);
+    expect(sourceMaySupport(source!, "casting_debut_year", new Date(source!.retrievedOn))).toBe(true);
+    expect(sourceMaySupport(source!, "market_valuation", new Date(source!.retrievedOn))).toBe(false);
   });
 });

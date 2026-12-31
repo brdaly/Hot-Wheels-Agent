@@ -1,7 +1,7 @@
 {
   "schemaVersion": "media-manifest-v1",
-  "reviewedAt": "2026-11-11T19:21:20.000Z",
-  "expiresAt": "2026-11-18T19:21:20.000Z",
+  "reviewedAt": "2026-12-31T20:42:47.000Z",
+  "expiresAt": "2027-01-07T20:42:47.000Z",
   "governance": {
     "publicationMode": "approved_exact_assets_only",
     "unavailableAssetAction": "local_placeholder",
