@@ -85,3 +85,36 @@ test("disclaimer and privacy pages are reachable and accessible", async ({ page 
     expect(results.violations.filter((violation) => ["serious", "critical"].includes(violation.impact ?? ""))).toEqual([]);
   }
 });
+
+test("US retail displays the monitored prices only within the 45-day review window", async ({ page }) => {
+  const { US_RETAIL_SNAPSHOT: snapshot } = await import("../lib/pricing");
+  const cutoff = Date.parse(snapshot.asOf) + 46 * 86_400_000;
+  await page.clock.setFixedTime(new Date(cutoff - 1));
+  await page.goto("/");
+  await page.getByRole("tab", { name: "US Retail" }).click();
+  const market = page.locator("#panel-market");
+  await expect(market.locator(".freshness-chip")).toHaveText("Current");
+  for (const row of snapshot.benchmarks) {
+    await expect(market.getByText(`$${row.normalPrice.toFixed(2)}`, { exact: true })).toBeVisible();
+  }
+
+  await page.clock.setFixedTime(new Date(cutoff));
+  await page.reload();
+  await page.getByRole("tab", { name: "US Retail" }).click();
+  await expect(market.locator(".freshness-chip")).toHaveText("Recheck required");
+  await expect(market.locator(".price-grid article")).toHaveCount(0);
+});
+
+test("expired chase references remain clearly marked as archived leads", async ({ page }) => {
+  const { findSourceByUrl } = await import("../lib/source-registry");
+  const expiresOn = findSourceByUrl("https://www.hwtreasure.com/treasure-hunt-checklist/")!.freshness.expiresOn;
+  await page.clock.setFixedTime(new Date(Date.parse(expiresOn) + 86_400_000));
+  await page.route("**/api/session", (route) => route.fulfill({ json: { authenticated: true } }));
+  await page.goto("/");
+  await page.getByRole("tab", { name: "Chase Grid" }).click();
+  await expect(page.getByText(/Archived leads/)).toBeVisible();
+  await page.getByRole("tab", { name: "Owner Workspace" }).click();
+  await expect(page.getByRole("heading", { name: "Owner session active" })).toBeVisible();
+  await expect(page.locator('#car-suggestions option[value*="JJM"]')).toHaveCount(0);
+  await expect(page.locator('#car-suggestions option').first()).toBeAttached();
+});

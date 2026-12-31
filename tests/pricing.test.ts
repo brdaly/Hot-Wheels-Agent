@@ -1,19 +1,21 @@
 import { describe, expect, it } from "vitest";
-import { evaluateIrishPrice, evaluateUSPrice, inferPriceCategory, resolveItemPrice } from "../lib/pricing";
+import { US_RETAIL_SNAPSHOT, evaluateIrishPrice, evaluateUSPrice, inferPriceCategory, resolveItemPrice } from "../lib/pricing";
 import { ferrari } from "./fixtures";
 
-const now = new Date("2026-11-11T12:00:00Z");
+const now = new Date(`${US_RETAIL_SNAPSHOT.asOf}T12:00:00Z`);
 
 describe("regional retail gates", () => {
   it("keeps unverified Irish premium categories unavailable", () => expect(evaluateIrishPrice("premium_single", 9.99, "EUR", now).verdict).toBe("unknown"));
   it("does not carry unsupported premium pricing into a renewed snapshot", () => expect(evaluateUSPrice("premium_single", 5.5, "USD", now).verdict).toBe("unknown"));
-  it("uses the reviewed five-pack item price rather than an older search-listing price", () => {
-    expect(evaluateUSPrice("five_pack", 6.19, "USD", now)).toMatchObject({ verdict: "fair", benchmark: { normalPrice: 6.19 } });
+  it("uses the reviewed five-pack price and flags the previous benchmark as a premium", () => {
+    expect(evaluateUSPrice("five_pack", 5.69, "USD", now)).toMatchObject({ verdict: "fair", benchmark: { normalPrice: 5.69 } });
+    expect(evaluateUSPrice("five_pack", 6.19, "USD", now).verdict).toBe("caution");
     expect(evaluateUSPrice("five_pack", 5, "USD", now).verdict).toBe("strong_buy");
   });
   it("expires the renewed US benchmark after the inclusive 45-day window", () => {
-    expect(evaluateUSPrice("team_transport", 16.99, "USD", new Date("2026-12-26T23:59:59Z")).verdict).toBe("fair");
-    expect(evaluateUSPrice("team_transport", 16.99, "USD", new Date("2026-12-27T00:00:00Z")).verdict).toBe("unknown");
+    const cutoff = Date.parse(US_RETAIL_SNAPSHOT.asOf) + 46 * 86_400_000;
+    expect(evaluateUSPrice("team_transport", 16.99, "USD", new Date(cutoff - 1)).verdict).toBe("fair");
+    expect(evaluateUSPrice("team_transport", 16.99, "USD", new Date(cutoff)).verdict).toBe("unknown");
   });
   it("uses the reviewed Irish assortment references without inventing exact availability", () => {
     expect(evaluateIrishPrice("five_pack", 8.99, "EUR", now)).toMatchObject({ verdict: "fair", benchmark: { retailer: "Ken Black", normalPrice: 8.99 } });

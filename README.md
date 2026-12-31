@@ -47,9 +47,13 @@ flowchart LR
 
 The eight supplied specialist references were reviewed and distilled into a governed [source register](docs/SOURCE_REGISTER.md) and machine-readable [source catalog](data/source-catalog.json). They support discovery, casting/tooling, release-line, TH/STH, premium-chase, vocabulary, and watchlist claims within explicit freshness limits.
 
-The [November 11 review](docs/source-reviews/2026-11-11.md) renewed the five short-cadence references, two US retail categories and three Irish categories. Other price categories remain unknown; older snapshots are preserved as historical records. The freshness report includes retail expiry as well as source and media deadlines.
+The [December 31 review](docs/source-reviews/2026-12-31.md) renewed seven references, two US retail categories and three Irish categories. Other price categories remain unknown; older snapshots are preserved as historical records. The freshness report includes retail expiry as well as source and media deadlines.
 
 They do **not** establish fair value, production quantity, live availability, or verified exact identity on their own. Future-year and incomplete entries remain provisional. Derived facts are attributed; tables, prose, affiliate prices, and images are not copied wholesale.
+
+Run `node scripts/governance-freshness.mjs` and `CI_SOURCE_REVIEW=true npm test` before submitting a source update. The daily workflow keeps a single issue body current without posting a repeated overdue comment. It closes that issue after the report and source tests pass. Review the original pages before each renewal and keep previous retail files as history.
+
+The US Retail tab and price API use the same 45-day limit as the price gate. Irish snapshots remain reference data for the pricing helper. When the checklist or 2026 master list lapses, the Chase Grid labels archived leads, search omits their exact codes and the targets API withholds the cases.
 
 No eBay sold feed is present. Finding/Shopping were decommissioned, Browse represents purchasable listings rather than sold evidence, and Marketplace Insights is currently restricted to existing approved users. Asking prices and guessed fees never substitute for exact completed sales; see the [market-data boundary](docs/DATA_POLICY.md#current-ebay-boundary).
 
@@ -106,8 +110,8 @@ The assessed boundary for optional Mattel Showcase profile links and any future 
 | `/api/analyze` | POST multipart | Analyze up to four images and/or a typed query |
 | `/api/score` | POST JSON | Apply owner-authenticated deterministic score and decision gates |
 | `/api/collection` | GET/POST | Owner-scoped collection access |
-| `/api/targets` | GET | Versioned target and chase reference data |
-| `/api/prices` | GET | Dated regional retail snapshot |
+| `/api/targets` | GET | Versioned leads with freshness. Outside the review window, `hunts.cases` is empty. |
+| `/api/prices` | GET | Dated US snapshot with freshness. Stale or future snapshots return an empty `benchmarks` array. |
 | `/api/health` | GET | Detail-free liveness |
 | `/api/ready` | GET | Token-protected configuration/database readiness |
 

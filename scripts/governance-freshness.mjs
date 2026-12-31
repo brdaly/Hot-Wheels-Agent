@@ -54,7 +54,7 @@ export function collectExpired(catalog, manifest, asOf, snapshots = []) {
   const today = asOf.toISOString().slice(0, 10);
 
   const sources = catalog.sources
-    .filter((source) => today > source.freshness.expiresOn)
+    .filter((source) => today < source.retrievedOn || today > source.freshness.expiresOn)
     .map((source) => ({
       id: source.id,
       publisher: source.publisher,
@@ -63,7 +63,8 @@ export function collectExpired(catalog, manifest, asOf, snapshots = []) {
       expiresOn: source.freshness.expiresOn,
       cadenceDays: source.freshness.cadenceDays,
       basis: source.freshness.basis,
-      daysOverdue: daysBetween(startOfDay(source.freshness.expiresOn), startOfDay(today)),
+      futureReview: today < source.retrievedOn ? source.retrievedOn : null,
+      daysOverdue: Math.max(0, daysBetween(startOfDay(source.freshness.expiresOn), startOfDay(today))),
       supportedClaims: source.supportedClaims ?? [],
     }))
     .sort((a, b) => b.daysOverdue - a.daysOverdue || a.id.localeCompare(b.id));
@@ -160,26 +161,23 @@ export function formatReport(expired) {
   lines.push(`## Governed inputs past re-review as of ${expired.asOf}`);
   lines.push("");
   lines.push(
-    "These are fail-closed controls, so each expiry below withholds a result the",
-    "application would otherwise give. An expired catalog entry makes",
-    "`findChaseReference` answer `source_expired` instead of an exact product",
-    "code. A stale retail snapshot makes that market's gate answer `unknown`",
-    "for every price in it: `evaluateUSPrice`, which the analyze route calls,",
-    "and `evaluateIrishPrice`, which has no caller yet -- so an Irish expiry",
-    "withholds nothing user-visible until that gate is wired in.",
-    "Re-dating without re-reading the source turns the control into a rubber",
-    "stamp, so each entry below needs its facts re-verified at the source.",
+    "Only the claims that rely on the listed inputs are affected. The 2026",
+    "checklist and master list govern exact chase matches. When either is",
+    "outside its review window, `findChaseReference` returns `source_expired`.",
+    "A stale retail snapshot makes `evaluateUSPrice` or `evaluateIrishPrice`",
+    "return `unknown` for that market. Only US pricing is active in the app.",
+    "Re-read each source before recording a new review date.",
     "",
   );
 
   if (expired.sources.length > 0) {
-    lines.push(`### Source catalog (${expired.sources.length} expired)`);
+    lines.push(`### Source catalog (${expired.sources.length} outside review window)`);
     lines.push("");
-    lines.push("| Source | Expired | Days overdue | Cadence | Page |");
+    lines.push("| Source | Review problem | Days overdue | Cadence | Page |");
     lines.push("|---|---|---|---|---|");
     for (const source of expired.sources) {
       lines.push(
-        `| \`${source.id}\` | ${source.expiresOn} | ${source.daysOverdue} | ${source.cadenceDays}d | <${source.url}> |`,
+        `| \`${source.id}\` | ${source.futureReview ? `future date ${source.futureReview}` : `expired ${source.expiresOn}`} | ${source.futureReview ? "–" : source.daysOverdue} | ${source.cadenceDays}d | <${source.url}> |`,
       );
     }
     lines.push("");

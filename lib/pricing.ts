@@ -1,5 +1,5 @@
-import ireland from "../data/ireland-retail-2026-11-11.json";
-import unitedStates from "../data/us-retail-2026-11-11.json";
+import ireland from "../data/ireland-retail-2026-12-31.json";
+import unitedStates from "../data/us-retail-2026-12-31.json";
 import type { CarObservation, PhotoAnalysis, ProductCategory } from "./analysis-schema";
 
 export const PRICE_POLICY_VERSION = "retail-gate-v2.0";
@@ -25,7 +25,7 @@ function snapshotFreshness(asOf: string, now = new Date()) {
  * to that fail-closed control: `app/api/prices/route.ts` once served a snapshot 76
  * days older than the gated one for exactly that reason. The invariant that every
  * direct import names the same file this module imports is pinned in
- * tests/pricing.test.ts.
+ * tests/governed-data-consistency.test.ts.
  */
 export const US_RETAIL_SNAPSHOT = unitedStates;
 export const IE_RETAIL_SNAPSHOT = ireland;

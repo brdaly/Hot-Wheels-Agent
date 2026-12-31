@@ -1,13 +1,14 @@
 "use client";
 
 /* eslint-disable @next/next/no-img-element -- local placeholders and object URLs are intentional */
-import { DragEvent, FormEvent, KeyboardEvent, useEffect, useMemo, useRef, useState } from "react";
+import { DragEvent, FormEvent, KeyboardEvent, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import packageMetadata from "@/package.json";
 import carSuggestions from "@/data/car-search-index.json";
 import hunts from "@/data/hunt-map-2026.json";
 import { HUNT_REFERENCE_IMAGES, type HuntReferenceImage } from "@/data/hunt-reference-images";
 import { PUBLIC_DEMO_REVIEWED_ON, PUBLIC_DEMO_RULESET, publicDemoScenarios } from "@/data/public-demo-scenarios";
-import retail from "@/data/us-retail-2026-11-11.json";
+import { RETAIL_SNAPSHOT_TTL_DAYS, US_RETAIL_SNAPSHOT as retail, usRetailSnapshotFreshness } from "@/lib/pricing";
+import { huntMapIsCurrent } from "@/lib/collector-reference";
 import { deriveResultPresentation } from "@/lib/result-presentation";
 
 const PRODUCT_NAME = "Hot Wheels Collector Intelligence";
@@ -308,7 +309,7 @@ function ResultCard({ car, collection, onCollectionChange }: { car: CarResult; c
   const identityEvidence = `${pretty(car.identification.confidence)} · ${car.evidenceObserved?.length ?? 0} observation${car.evidenceObserved?.length === 1 ? "" : "s"}`;
   const sources = [...(car.sources ?? car.evidenceSources ?? [])];
   if (car.priceGate.benchmark?.sourceUrl) {
-    sources.push({ id: `retail-${car.observationId}`, label: car.priceGate.benchmark.retailer ?? "US retail benchmark", kind: "Retail reference", url: car.priceGate.benchmark.sourceUrl, asOf: car.priceGate.freshness?.asOf ?? car.priceGate.benchmark.asOf ?? retail.asOf, freshnessWindowDays: 45, note: "Retail reference only; not a secondary-market valuation." });
+    sources.push({ id: `retail-${car.observationId}`, label: car.priceGate.benchmark.retailer ?? "US retail benchmark", kind: "Retail reference", url: car.priceGate.benchmark.sourceUrl, asOf: car.priceGate.freshness?.asOf ?? car.priceGate.benchmark.asOf ?? retail.asOf, freshnessWindowDays: RETAIL_SNAPSHOT_TTL_DAYS, note: "Retail reference only; not a secondary-market valuation." });
   }
   soldComps.forEach((comp, index) => sources.push({ id: `sold-${car.observationId}-${index}`, label: `Completed sale · ${formatMoney(comp.price, comp.currency)}`, kind: "Exact-release sold transaction", url: comp.sourceUrl, asOf: comp.soldAt, freshnessWindowDays: 180, note: `${pretty(comp.matchQuality)} match${comp.condition ? ` · ${comp.condition}` : ""}${comp.packaging ? ` · ${comp.packaging}` : ""}.` }));
   const cardId = car.observationId.replace(/[^a-zA-Z0-9_-]/g, "-");
@@ -379,6 +380,17 @@ function ResultCard({ car, collection, onCollectionChange }: { car: CarResult; c
       </div>
     </article>
   );
+}
+
+// Static builds cannot supply the visitor's current UTC day. Check again
+// across midnight even if the collector leaves the tab open.
+function subscribeToDayChange(refresh: () => void) {
+  const timer = window.setInterval(refresh, 60_000);
+  return () => window.clearInterval(timer);
+}
+
+function utcDay() {
+  return new Date().toISOString().slice(0, 10);
 }
 
 export default function Home() {
@@ -499,8 +511,12 @@ export default function Home() {
 
   const globalLimitations = result ? unique([...(result.limitations ?? []), "Collection-fit scores use model-assisted component estimates; they are decision aids, not return forecasts.", "No resale or financial-upside claim is supported unless recent exact sold transactions are explicitly listed."]) : [];
   const scoreVersions = result ? unique(result.cars.map((car) => car.score.modelVersion)) : [];
-  const retailFreshness = freshness(retail.asOf);
-  const huntFreshness = freshness(hunts.asOf, 60);
+  const day = useSyncExternalStore(subscribeToDayChange, utcDay, () => null);
+  const retailFreshness = day ? usRetailSnapshotFreshness(new Date(day)) : null;
+  const retailLabel = !retailFreshness ? "Checking dates…" : retailFreshness.status === "current" ? "Current" : "Recheck required";
+  const huntsCurrent = day && huntMapIsCurrent(new Date(day));
+  const suggestions = huntsCurrent ? carSuggestions : carSuggestions.filter((car) => !car.includes("Treasure Hunt"));
+  const previousDay = result?.generatedAt && day && result.generatedAt.slice(0, 10) < day;
 
   return (
     <main>
@@ -597,7 +613,7 @@ export default function Home() {
                 <label className="entry-option camera"><span className="entry-icon">◎</span><b>Take a photo</b><small>JPEG, PNG or WebP · up to 8 MB</small><input type="file" accept="image/jpeg,image/png,image/webp" capture="environment" aria-describedby="upload-guidance" onChange={(event) => { addFiles(Array.from(event.target.files ?? [])); event.currentTarget.value = ""; }}/></label>
                 <label className="entry-option gallery"><span className="entry-icon">▧</span><b>Choose photos</b><small>Up to four fronts, backs or peg views</small><input type="file" multiple accept="image/jpeg,image/png,image/webp" aria-describedby="upload-guidance" onChange={(event) => { addFiles(Array.from(event.target.files ?? [])); event.currentTarget.value = ""; }}/></label>
                 <label className="entry-option search"><span className="entry-icon">⌕</span><b>Type the car name</b><small>Autocomplete includes current targets</small><input list="car-suggestions" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="e.g. Ferrari F40 Competizione" autoComplete="off"/></label>
-                <datalist id="car-suggestions">{carSuggestions.map((car) => <option value={car} key={car}/>)}</datalist>
+                <datalist id="car-suggestions">{suggestions.map((car) => <option value={car} key={car}/>)}</datalist>
               </div>
 
               <div className={`evidence-stage ${previews.length ? "has-files" : ""}`} onDrop={handleDrop} onDragOver={(event) => event.preventDefault()}>
@@ -617,7 +633,8 @@ export default function Home() {
             <section className="results" ref={resultsRef} tabIndex={-1} aria-labelledby="results-title">
               <div className="section-head"><div><p className="eyebrow">02 · COLLECTOR DECISION</p><h2 id="results-title">{result.cars.length} {result.cars.length === 1 ? "release" : "releases"} assessed</h2></div>{result.scene?.caseOrMixInference && <div className="case-call"><span>CASE SIGNAL · INFERENCE</span><b>{result.scene.caseOrMixInference}</b></div>}</div>
 
-              <div className="analysis-provenance"><div><span>Input basis</span><b>{files.length ? `${files.length} collector photo${files.length === 1 ? "" : "s"}` : `Typed search · ${query}`}</b><small>{result.generatedAt ? `Generated ${formatDate(result.generatedAt)}` : "Response timestamp not returned"}</small></div><div><span>US retail snapshot</span><b>{retailFreshness.label}</b><time dateTime={retail.asOf}>{formatDate(retail.asOf)}</time></div><div><span>Chase reference snapshot</span><b>{huntFreshness.label}</b><time dateTime={hunts.asOf}>{formatDate(hunts.asOf)}</time></div><div><span>Versions</span><b>App v{packageMetadata.version}</b><small>{scoreVersions.length ? scoreVersions.join(" · ") : "Score version not returned"} · {result.contractVersion ? `contract ${result.contractVersion}` : "contract version not returned"}</small></div></div>
+              {previousDay && <p className="warning" role="status">Historical result. Prices and verification decisions reflect the original analysis. Run a new check before buying.</p>}
+              <div className="analysis-provenance"><div><span>Input basis</span><b>{files.length ? `${files.length} collector photo${files.length === 1 ? "" : "s"}` : `Typed search · ${query}`}</b><small>{result.generatedAt ? `Generated ${formatDate(result.generatedAt)}` : "Response timestamp not returned"}</small></div><div><span>US retail snapshot</span><b>{retailLabel}</b><time dateTime={retail.asOf}>{formatDate(retail.asOf)}</time></div><div><span>Chase reference snapshot</span><b>{huntsCurrent ? "Current" : "Recheck required"}</b><time dateTime={hunts.asOf}>{formatDate(hunts.asOf)}</time></div><div><span>Versions</span><b>App v{packageMetadata.version}</b><small>{scoreVersions.length ? scoreVersions.join(" · ") : "Score version not returned"} · {result.contractVersion ? `contract ${result.contractVersion}` : "contract version not returned"}</small></div></div>
 
               {result.scene?.inferenceEvidence?.length ? <div className="inference-evidence"><b>Why the case signal appeared</b><ul>{result.scene.inferenceEvidence.map((item) => <li key={item}>{item}</li>)}</ul></div> : null}
               {result.persistenceWarning && <p className="warning" role="status">{result.persistenceWarning}</p>}
@@ -638,12 +655,13 @@ export default function Home() {
           <div><p className="eyebrow">HOW TO USE THIS GRID</p><h3 id="chase-method-title">A lead index—not an authentication result.</h3></div>
           <ol><li><b>Locate</b><span>Use case placement and product code as starting clues.</span></li><li><b>Open</b><span>Review the attributed release page for exact photography.</span></li><li><b>Cross-check</b><span>Confirm wheels, finish, markings and packaging against a second source.</span></li><li><b>Reverify</b><span>Entries can change; use the update date and report corrections.</span></li></ol>
         </div>
+        {day && !huntsCurrent && <p className="warning" role="status">Archived leads. Source review is due. Product codes and case placements require a fresh check.</p>}
         <div className="hunt-legend"><span><i className="super-dot"/>Super Treasure Hunt</span><span><i className="regular-dot"/>Treasure Hunt</span><small>{hunts.cases.length * 2} targets · updated {hunts.asOf}</small></div>
         <div className="hunt-grid">{hunts.cases.map((item) => <article className="hunt-case" key={item.case}><div className="case-label"><span>MAINLINE</span><strong>CASE {item.case}</strong></div>{([ ["super", item.super], ["regular", item.treasure] ] as const).map(([kind, car]) => <HuntCar kind={kind} car={car} photo={huntReferenceImages[car.part]} key={car.part}/>)}</article>)}</div>
         <p className="source-note">Hot Wheels® trademarks, names, packaging, and related product rights are owned or controlled by Mattel, Inc. Photograph rights remain with HWheadline/HWJamey or the applicable credited rights holder. The Chase Grid displays generic local silhouettes and links to photographs on the credited publisher pages; it does not embed those photographs. Daly Ventures does not claim ownership, affiliation, endorsement, or a transfer of image rights. Open each credited source and cross-check status and placement with the <a href="https://www.hwtreasure.com/treasure-hunt-checklist/" target="_blank" rel="noreferrer">HWtreasure checklist</a> and <a href="https://orangetrackdiecast.com/2026-hot-wheels-master-list-of-all-lines/" target="_blank" rel="noreferrer">Orange Track 2026 master list</a>.</p>
       </section>
 
-      <section id="panel-market" role="tabpanel" aria-labelledby="tab-market" className="data-section tab-panel" hidden={tab !== "market"}><div className="section-head"><div><p className="eyebrow">UNITED STATES · {retail.asOf}</p><h2>US retail gates</h2></div><p>First-party shelf benchmarks for disciplined buying. These are retail reference points—not secondary-market valuations.</p></div><div className="snapshot-status"><span className={`freshness-chip ${retailFreshness.status}`}>{retailFreshness.label}</span><p>Recheck exact SKU, store and availability before purchase.</p></div><div className="price-grid">{retail.benchmarks.map((row) => <article key={row.category}><small>{pretty(row.category)}</small><strong>${row.normalPrice.toFixed(2)}</strong><p>{row.retailer}</p><span>Lower-price checkpoint ≤ ${row.strongBuyAtOrBelow.toFixed(2)}</span><a href={row.sourceUrl} target="_blank" rel="noreferrer">Retail source ↗</a></article>)}</div><div className="notes">{retail.notes.map((note) => <p key={note}>↳ {note}</p>)}</div></section>
+      <section id="panel-market" role="tabpanel" aria-labelledby="tab-market" className="data-section tab-panel" hidden={tab !== "market"}><div className="section-head"><div><p className="eyebrow">UNITED STATES · {retail.asOf}</p><h2>US retail gates</h2></div><p>First-party shelf benchmarks for disciplined buying. These are retail reference points—not secondary-market valuations.</p></div><div className="snapshot-status"><span className={`freshness-chip ${retailFreshness?.status ?? "unknown"}`}>{retailLabel}</span><p>Recheck exact SKU, store and availability before purchase.</p></div><div className="price-grid">{retailFreshness?.status === "current" && retail.benchmarks.map((row) => <article key={row.category}><small>{pretty(row.category)}</small><strong>${row.normalPrice.toFixed(2)}</strong><p>{row.retailer}</p><span>Lower-price checkpoint ≤ ${row.strongBuyAtOrBelow.toFixed(2)}</span><a href={row.sourceUrl} target="_blank" rel="noreferrer">Retail source ↗</a></article>)}</div><div className="notes">{retail.notes.map((note) => <p key={note}>↳ {note}</p>)}</div></section>
 
       <section className="footer-disclosures" aria-label="Disclosures and privacy">
         <article id="disclaimer"><p className="eyebrow">DISCLOSURE</p><h3>Informational estimates only.</h3><p>Automated and illustrative outputs are not professional appraisals, return forecasts or a substitute for inspecting the exact item. Verify high-value claims before buying or selling.</p><a href="/disclaimer">Read the full disclaimer →</a></article>

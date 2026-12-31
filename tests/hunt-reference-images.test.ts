@@ -23,13 +23,9 @@ describe("early-prototype hunt reference images", () => {
   });
 });
 
-// JJM19's sourceUrl is the Ferrari F40 Competizione article slug with a "-2" suffix,
-// so the Chase Grid sends a collector looking for the '87 Ford Sierra Cosworth to the
-// wrong release page. Its imageUrl does name the Sierra Cosworth, so the publisher may
-// simply have duplicated the F40 post; the correct slug has to be read off the
-// publisher's own index before this entry can be re-dated. Until then it stays listed
-// here so the same mistake cannot be made silently in the other 29 entries.
-const UNVERIFIED_REFERENCE_SLUGS = new Set(["JJM19"]);
+// The publisher reused its Ferrari slug for the Sierra. The title on this exact
+// page was checked in docs/source-reviews/2026-12-31.md.
+const SIERRA_PATH = "/ferrari-f40-competizione-2026-hot-wheels-super-treasure-hunt-2/";
 
 function slugOf(sourceUrl: string) {
   return new URL(sourceUrl).pathname;
@@ -46,25 +42,20 @@ function nameTokens(name: string) {
 
 describe("reference links point at the release they claim", () => {
   it("gives each entry a slug drawn from its own casting name", () => {
-    const mismatched = HUNT_REFERENCE_IMAGES.filter((image) => !UNVERIFIED_REFERENCE_SLUGS.has(image.part))
+    const mismatched = HUNT_REFERENCE_IMAGES.filter((image) => image.part !== "JJM19")
       .filter((image) => !nameTokens(image.name).some((token) => slugOf(image.sourceUrl).includes(token)))
       .map((image) => `${image.part} (${image.name}) -> ${slugOf(image.sourceUrl)}`);
     expect(mismatched, "re-read the publisher's post for this casting and record its real slug").toEqual([]);
   });
 
   it("never points two entries at the same article", () => {
-    const stems = HUNT_REFERENCE_IMAGES.filter((image) => !UNVERIFIED_REFERENCE_SLUGS.has(image.part)).map((image) =>
-      slugOf(image.sourceUrl).replace(/-\d+\/$/, "/"),
-    );
-    const shared = [...new Set(stems.filter((stem, index) => stems.indexOf(stem) !== index))];
-    expect(shared, "two castings cannot share one release page").toEqual([]);
+    const paths = HUNT_REFERENCE_IMAGES.map((image) => slugOf(image.sourceUrl));
+    expect(new Set(paths).size).toBe(paths.length);
   });
 
-  it("keeps the unverified list shrinking rather than growing", () => {
-    // Raising this ceiling means a known-wrong outbound link was accepted instead of fixed.
-    expect(UNVERIFIED_REFERENCE_SLUGS.size).toBeLessThanOrEqual(1);
-    for (const part of UNVERIFIED_REFERENCE_SLUGS) {
-      expect(HUNT_REFERENCE_IMAGES.map((image) => image.part)).toContain(part);
-    }
+  it("keeps the reviewed Sierra page distinct from the Ferrari article", () => {
+    const sierra = HUNT_REFERENCE_IMAGES.find((image) => image.part === "JJM19");
+    expect(sierra?.name).toBe("’87 Ford Sierra Cosworth");
+    expect(sierra?.sourceUrl).toBe(`https://hwheadline.com${SIERRA_PATH}`);
   });
 });

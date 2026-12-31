@@ -8,7 +8,7 @@ import { ferrari } from "./fixtures";
 // Pin evaluation to the catalog review date so these tests exercise the
 // matching rules, not the calendar. Source expiry is covered separately below
 // and by the scheduled source-review workflow.
-const REVIEWED = new Date("2026-08-28T12:00:00Z");
+const REVIEWED = new Date(`${hunts.asOf}T12:00:00Z`);
 
 describe("governed chase references", () => {
   it("uses exact attributed HWtreasure item pages and stores no third-party image URLs", () => {

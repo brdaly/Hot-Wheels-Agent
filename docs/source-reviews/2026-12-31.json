@@ -1,0 +1,282 @@
+{
+  "schemaVersion": "1.0",
+  "reviewedOn": "2026-12-31",
+  "reviewer": "Codex-assisted source review",
+  "baseCommit": "658060125d74f3334ea1674747e5117421c7542b",
+  "scope": "Seven overdue specialist references, 30 candidate name/code/mix comparisons, five product page observations and an empty media inventory. No release or rights approval.",
+  "catalogDecisions": [
+    {
+      "id": "hwtreasure-t-hunts",
+      "expiresOn": "2027-01-07",
+      "action": "renew existing scope",
+      "observation": "Year links from 1995 through 2027; the 2026 index still lists 15 regular candidates, and all 15 casting/code/mix combinations match the committed candidate map."
+    },
+    {
+      "id": "hwtreasure-complete-sets",
+      "expiresOn": "2027-03-31",
+      "action": "renew existing scope",
+      "observation": "Annual set pages from 1995 through 2025."
+    },
+    {
+      "id": "hwtreasure-chase-cars",
+      "expiresOn": "2027-01-07",
+      "action": "renew existing scope",
+      "observation": "Car Culture chase router covers 2022 through 2027. Its 2026 section lists eight 0/5 candidates; the 4Runner detail identifies JKF41 in Road Trip. Exact identity still requires independent package evidence."
+    },
+    {
+      "id": "hwtreasure-checklist",
+      "expiresOn": "2027-01-07",
+      "action": "renew existing scope",
+      "observation": "Historical checklist from 1995 onward; the 2026 regular and Super sections each list 15 candidates. Partial 2027 sections list eight Super and four regular candidates; absence does not prove nonexistence."
+    },
+    {
+      "id": "orange-track-casting-database",
+      "expiresOn": "2027-03-31",
+      "action": "renew existing scope",
+      "observation": "Broad historical casting index with visible debut years through 2026, organized by modeled-vehicle decade and alphabet."
+    },
+    {
+      "id": "orange-track-master-2026",
+      "expiresOn": "2027-01-07",
+      "action": "renew existing scope",
+      "observation": "2026 premium, Silver Series, Mattel Creations/ultra-premium, basics, and extensions. Visible Updated 12/2 label and article:modified_time metadata identify modification on 2026-12-02. Unconfirmed and blank fields remain provisional."
+    },
+    {
+      "id": "orange-track-master-2027",
+      "expiresOn": "2027-01-03",
+      "action": "renew existing scope",
+      "observation": "Partial 2027 premium, Silver Series, Mattel Creations/ultra-premium, basics, and extensions. Visible Updated 12/22 label and article:modified_time metadata identify modification on 2026-12-22; many rows remain blank."
+    }
+  ],
+  "retailDecisions": [
+    {
+      "market": "US",
+      "currency": "USD",
+      "category": "five_pack",
+      "sourceUrl": "https://www.target.com/p/-/A-14783201",
+      "price": 5.69
+    },
+    {
+      "market": "US",
+      "currency": "USD",
+      "category": "team_transport",
+      "sourceUrl": "https://www.target.com/p/hot-wheels-chevrolet-corvair-toy-vehicle-1-64-scale/-/A-94767182",
+      "price": 16.99
+    },
+    {
+      "market": "IE",
+      "currency": "EUR",
+      "category": "mainline_single",
+      "sourceUrl": "https://kenblack.ie/products/hot-wheels-basic-car-assortment",
+      "price": 1.99
+    },
+    {
+      "market": "IE",
+      "currency": "EUR",
+      "category": "five_pack",
+      "sourceUrl": "https://kenblack.ie/products/hot-wheels-5-car-pack-assortment",
+      "price": 8.99
+    },
+    {
+      "market": "IE",
+      "currency": "EUR",
+      "category": "ten_pack",
+      "sourceUrl": "https://kenblack.ie/products/hot-wheels-basic-10-car-pack-assortment",
+      "price": 13.99
+    }
+  ],
+  "mediaInventoryReview": {
+    "reviewedAt": "2026-12-31T20:42:47.000Z",
+    "expiresAt": "2027-01-07T20:42:47.000Z",
+    "assetCount": 0,
+    "humanRightsApprovalsCreated": 0,
+    "manifestSha256": "fff85fdebb4f9503aba5fc05feddc0ae9fb5e9a18671ea2b67d9c2295e4ae1e2"
+  },
+  "evidence": [
+    {
+      "url": "https://www.hwtreasure.com/category/chase-cars/",
+      "retrievedOn": "2026-12-31",
+      "method": "web_tool_text_extraction",
+      "hashScope": "extracted text with retrieval header, UTF-8",
+      "sha256": "66e03b6eebe691d8cf41bbcb45e208311b4a1b80b72dfcb976a7b6931c3557a6"
+    },
+    {
+      "url": "https://www.hwtreasure.com/treasure-hunt-checklist/",
+      "retrievedOn": "2026-12-31",
+      "method": "web_tool_text_extraction",
+      "hashScope": "extracted text with retrieval header, UTF-8",
+      "sha256": "fccfa94cd04e7bbfae77a899b5c1fceb8a81977aa1ce54529b2b9dd0a87e0ca4"
+    },
+    {
+      "url": "https://www.hwtreasure.com/t-hunts/",
+      "retrievedOn": "2026-12-31",
+      "method": "web_tool_text_extraction",
+      "hashScope": "extracted text with retrieval header, UTF-8",
+      "sha256": "fd8e8f6949b7c5d90a110f1341a162be4e0ee57b0a89d7cc600cbe5fdb434ceb"
+    },
+    {
+      "url": "https://www.hwtreasure.com/complete-sets/",
+      "retrievedOn": "2026-12-31",
+      "method": "web_tool_text_extraction",
+      "hashScope": "extracted text with retrieval header, UTF-8",
+      "sha256": "31430842907d3e49154c972f8a03b24e6a2f8242edc3f7d594cd6b5c740a7c17"
+    },
+    {
+      "url": "https://www.hwtreasure.com/2026-2/",
+      "retrievedOn": "2026-12-31",
+      "method": "web_tool_text_extraction",
+      "hashScope": "extracted text with retrieval header, UTF-8",
+      "sha256": "15ee66b2177c36ea08b08c8e75be1e477fc92c9d4eb0f64c084c6cd95a314bfe"
+    },
+    {
+      "url": "https://www.hwtreasure.com/2026-super/",
+      "retrievedOn": "2026-12-31",
+      "method": "web_tool_text_extraction",
+      "hashScope": "extracted text with retrieval header, UTF-8",
+      "sha256": "8f5ef9670965e53077d08590268b950a58a290b11087ec31d8971cd31e434bf7"
+    },
+    {
+      "url": "https://www.hwtreasure.com/category/chase-cars/2026-chase-cars/",
+      "retrievedOn": "2026-12-31",
+      "method": "web_tool_text_extraction",
+      "hashScope": "extracted text with retrieval header, UTF-8",
+      "sha256": "d569d2f6125b6971f4e9aed7991634d1d6fddb951545f5872516fe7667e8f920"
+    },
+    {
+      "url": "https://www.hwtreasure.com/2018-toyota-4runner/",
+      "retrievedOn": "2026-12-31",
+      "method": "web_tool_text_extraction",
+      "hashScope": "extracted text with retrieval header, UTF-8",
+      "sha256": "27858322a2a2871ce82e105889e2988c01fc016e5cd5f128f0b75022fda2ea78"
+    },
+    {
+      "url": "https://www.hwtreasure.com/2026-2/fast-fish/",
+      "retrievedOn": "2026-12-31",
+      "method": "web_tool_text_extraction",
+      "hashScope": "extracted text with retrieval header, UTF-8",
+      "sha256": "e6ceee4fcbb77e3e12e8e152f28cae838692d30bb3b945d561cbafe8be5f9a12"
+    },
+    {
+      "url": "https://www.hwtreasure.com/2026-super/23-ram-1500/",
+      "retrievedOn": "2026-12-31",
+      "method": "web_tool_text_extraction",
+      "hashScope": "extracted text with retrieval header, UTF-8",
+      "sha256": "c26382c23b4363b14c7dd52b7873e779ae5bc23ef36be29e406b12fdf710af2d"
+    },
+    {
+      "url": "https://www.target.com/p/-/A-14783201",
+      "retrievedOn": "2026-12-31",
+      "method": "web_tool_text_extraction",
+      "hashScope": "extracted text with retrieval header, UTF-8",
+      "sha256": "3bbce602bb7548aa897692d49197a7a52664a3f419c93c3c4adba86926ce0839"
+    },
+    {
+      "url": "https://www.target.com/p/hot-wheels-chevrolet-corvair-toy-vehicle-1-64-scale/-/A-94767182",
+      "retrievedOn": "2026-12-31",
+      "method": "web_tool_text_extraction",
+      "hashScope": "extracted text with retrieval header, UTF-8",
+      "sha256": "3f74c7ca128e3c32a9650e27ea189d2401a0937257fde9958c17117e6f18e01f"
+    },
+    {
+      "url": "https://orangetrackdiecast.com/hot-wheels-casting-database/",
+      "method": "direct_https_get",
+      "sha256": "b75ad4e3398853b25021a9bdd51149bef4abac3d38bacfa35c2a5632f82b5e84",
+      "hashScope": "HTTP response body",
+      "retrievedOn": "2026-12-31",
+      "title": "Hot Wheels Casting Database &#8211; ORANGE TRACK DIECAST",
+      "modified": [
+        "2026-10-01T20:37:52+00:00"
+      ]
+    },
+    {
+      "url": "https://orangetrackdiecast.com/2026-hot-wheels-master-list-of-all-lines/",
+      "method": "direct_https_get",
+      "sha256": "9d8a1f39bc8f8e27b4a8d83acf171376c92fa14c60aba409a33a694b5e9aa40f",
+      "hashScope": "HTTP response body",
+      "retrievedOn": "2026-12-31",
+      "title": "2026 Hot Wheels MASTER LIST of all lines (Updated 12/2) &#8211; ORANGE TRACK DIECAST",
+      "modified": [
+        "2026-12-02T20:51:16+00:00"
+      ]
+    },
+    {
+      "url": "https://orangetrackdiecast.com/2027-hot-wheels-master-list-of-all-lines/",
+      "method": "direct_https_get",
+      "sha256": "36104c48f8a2153e90e5e20e9da0449a472e4f21225f92ce6e5186adaae8d5be",
+      "hashScope": "HTTP response body",
+      "retrievedOn": "2026-12-31",
+      "title": "2027 Hot Wheels MASTER LIST of all lines (Updated 12/22) &#8211; ORANGE TRACK DIECAST",
+      "modified": [
+        "2026-12-22T05:44:58+00:00"
+      ]
+    },
+    {
+      "url": "https://kenblack.ie/products/hot-wheels-basic-car-assortment.js",
+      "method": "direct_https_get",
+      "sha256": "638a4c29bd5a8ea1a495008ce1e8ad875226e357aa42b5422c4aaac25214d648",
+      "hashScope": "HTTP response body",
+      "retrievedOn": "2026-12-31",
+      "title": "Hot Wheels Basic Car Assortment",
+      "price": 199,
+      "price_min": 199,
+      "price_max": 199,
+      "available": true,
+      "variants": [
+        {
+          "sku": "100052",
+          "price": 199,
+          "available": true
+        }
+      ]
+    },
+    {
+      "url": "https://kenblack.ie/products/hot-wheels-5-car-pack-assortment.js",
+      "method": "direct_https_get",
+      "sha256": "b48e6a5e8b3f983e362a16578e10ec43b38e5076c097fad6835c8232a1da2206",
+      "hashScope": "HTTP response body",
+      "retrievedOn": "2026-12-31",
+      "title": "Hot Wheels 5-Car Pack Assortment",
+      "price": 899,
+      "price_min": 899,
+      "price_max": 899,
+      "available": true,
+      "variants": [
+        {
+          "sku": "100051",
+          "price": 899,
+          "available": true
+        }
+      ]
+    },
+    {
+      "url": "https://kenblack.ie/products/hot-wheels-basic-10-car-pack-assortment.js",
+      "method": "direct_https_get",
+      "sha256": "9b4c4fc20d44b80fa465d87fe7d31ef55ae8c55e8aceb89f1ccf68b68e9f8855",
+      "hashScope": "HTTP response body",
+      "retrievedOn": "2026-12-31",
+      "title": "Hot Wheels Basic  10 Car Pack Assortment",
+      "price": 1399,
+      "price_min": 1399,
+      "price_max": 1399,
+      "available": true,
+      "variants": [
+        {
+          "sku": "168526",
+          "price": 1399,
+          "available": true
+        }
+      ]
+    },
+    {
+      "url": "https://hwheadline.com/ferrari-f40-competizione-2026-hot-wheels-super-treasure-hunt-2/",
+      "method": "direct_https_get",
+      "sha256": "c5459f486180e039245d0fb33f9c24b17ee5995dcc26a1a386a6b03db77ddb34",
+      "hashScope": "HTTP response body",
+      "retrievedOn": "2026-12-31",
+      "title": "&#x27;87 Ford Sierra Cosworth - 2026 Hot Wheels Super Treasure Hunt",
+      "modified": [
+        "2025-09-25T13:00:14.000Z"
+      ]
+    }
+  ]
+}

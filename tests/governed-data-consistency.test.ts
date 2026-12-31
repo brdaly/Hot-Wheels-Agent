@@ -1,13 +1,16 @@
 import { readdirSync, readFileSync, statSync } from "node:fs";
-import { join } from "node:path";
-import { describe, expect, it } from "vitest";
+import { join, relative, sep } from "node:path";
+import { fileURLToPath } from "node:url";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import carSuggestions from "../data/car-search-index.json";
 import hunts from "../data/hunt-map-2026.json";
 import { ProductCategorySchema } from "../lib/analysis-schema";
 import { IE_RETAIL_SNAPSHOT, US_RETAIL_SNAPSHOT } from "../lib/pricing";
 import { GET } from "../app/api/prices/route";
+import { GET as getTargets } from "../app/api/targets/route";
+import { findSourceByUrl } from "../lib/source-registry";
 
-const ROOT = new URL("..", import.meta.url).pathname;
+const ROOT = fileURLToPath(new URL("..", import.meta.url));
 const SKIP_DIRS = new Set(["node_modules", ".next", ".git", "coverage", "playwright-report", "test-results"]);
 
 function sourceFiles(dir = ROOT, acc: string[] = []): string[] {
@@ -64,13 +67,13 @@ describe("retail snapshots have a single governed import site", () => {
     expect(gatedFiles.size).toBe(2);
   });
 
-  it("lets no other module read a retail snapshot the price gate does not enforce", () => {
+  it("requires every consumer to use the snapshots exposed by the price gate", () => {
     const offenders: string[] = [];
     for (const file of sourceFiles()) {
-      const rel = file.slice(ROOT.length);
+      const rel = relative(ROOT, file).split(sep).join("/");
       if (rel === "lib/pricing.ts" || rel.startsWith("tests/")) continue;
       for (const [, path] of readFileSync(file, "utf8").matchAll(/["'](?:@\/|\.\.\/)(data\/[\w.-]*retail[\w.-]*\.json)["']/gu)) {
-        if (!gatedFiles.has(path)) offenders.push(`${rel} imports ${path}`);
+        offenders.push(`${rel} imports ${path}`);
       }
     }
     expect(offenders, "read the snapshot through lib/pricing.ts so the freshness monitor covers it").toEqual([]);
@@ -78,15 +81,45 @@ describe("retail snapshots have a single governed import site", () => {
 });
 
 describe("the public prices endpoint serves the snapshot the gate enforces", () => {
-  it("returns the gated US snapshot, not an older one", async () => {
-    const payload = await (await GET()).json();
+  afterEach(() => { vi.useRealTimers(); });
+
+  it("serves the reviewed US benchmarks during the review window", async () => {
+    vi.useFakeTimers().setSystemTime(new Date(US_RETAIL_SNAPSHOT.asOf));
+    const response = await GET();
+    expect(response.headers.get("Cache-Control")).toBe("no-store");
+    const payload = await response.json();
     expect(payload.asOf).toBe(US_RETAIL_SNAPSHOT.asOf);
+    expect(payload.freshness.status).toBe("current");
     expect(payload.benchmarks).toEqual(US_RETAIL_SNAPSHOT.benchmarks);
   });
 
-  it("discloses the snapshot's freshness so a caller can tell current from stale", async () => {
+  it.each([-1, 46])("withholds prices outside the window at day %i", async (offset) => {
+    vi.useFakeTimers().setSystemTime(Date.parse(US_RETAIL_SNAPSHOT.asOf) + offset * 86_400_000);
     const payload = await (await GET()).json();
-    expect(payload.freshness).toMatchObject({ asOf: US_RETAIL_SNAPSHOT.asOf, status: expect.stringMatching(/^(current|stale)$/) });
+    expect(payload.freshness).toMatchObject({ asOf: US_RETAIL_SNAPSHOT.asOf, status: "stale" });
+    expect(payload.benchmarks).toEqual([]);
+  });
+});
+
+describe("the targets endpoint shares the chase review window", () => {
+  afterEach(() => { vi.useRealTimers(); });
+
+  it("withholds exact targets before review and after either required source expires", async () => {
+    const end = [
+      "https://www.hwtreasure.com/treasure-hunt-checklist/",
+      "https://orangetrackdiecast.com/2026-hot-wheels-master-list-of-all-lines/",
+    ].map((url) => findSourceByUrl(url)!.freshness.expiresOn).sort()[0];
+    const cutoff = Date.parse(end) + 86_400_000;
+    vi.useFakeTimers().setSystemTime(cutoff - 1);
+    const response = await getTargets();
+    expect(response.headers.get("Cache-Control")).toBe("no-store");
+    expect((await response.json()).hunts.cases).toEqual(hunts.cases);
+    for (const time of [Date.parse(hunts.asOf) - 1, cutoff]) {
+      vi.setSystemTime(time);
+      const payload = await (await getTargets()).json();
+      expect(payload.freshness.status).toBe("stale");
+      expect(payload.hunts.cases).toEqual([]);
+    }
   });
 });
 
