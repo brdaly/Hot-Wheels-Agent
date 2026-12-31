@@ -95,8 +95,10 @@ Apply all migrations in order:
 ```bash
 npm run check
 npm run test:coverage
-npm audit --audit-level=high
+npm audit --omit=dev --audit-level=high
 ```
+
+Pull requests and pushes to `main` fail `verify` on high or critical production advisories. The [full audit](.github/workflows/weekly-audit.yml) runs on Mondays at 13:37 UTC and includes build tooling. Findings open or update one issue with severity counts and the run link. A clean audit closes the issue. An audit error leaves it unchanged. Run `npm audit` locally for details.
 
 `npm run check` runs lint, type checking, unit/contract tests, and a production build. See [CONTRIBUTING.md](CONTRIBUTING.md) for change rules, [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) for promotion and rollback, and [docs/LAUNCH_GUIDE.md](docs/LAUNCH_GUIDE.md) for DNS, freemium and spend controls.
 
