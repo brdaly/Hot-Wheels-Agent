@@ -4,7 +4,7 @@ This register defines how Hot Wheels Collector Intelligence may use eight collec
 
 The machine-readable policy is [`data/source-catalog.json`](../data/source-catalog.json). Runtime helpers in [`lib/source-registry.ts`](../lib/source-registry.ts) fail closed when a source review has expired or a claim falls outside the source's approved scope.
 
-The catalog-level `retrievedOn` records the latest catalog review; each source's own `retrievedOn` records when that page was read. See the [2026-12-31 review record](source-reviews/2026-12-31.md) for evidence, unresolved discrepancies, media scope, and the next deadlines.
+The catalog-level `retrievedOn` records the latest catalog review; each source's own `retrievedOn` records when that page was read. See the [2026-12-31 review record](source-reviews/2026-12-31.md) for evidence, unresolved discrepancies, media scope and the deadlines in force at retrieval. The catalog gives the current deadlines.
 
 ## Live source brief
 
@@ -21,6 +21,14 @@ The **Observed coverage** column records what was visible at retrieval. The **Us
 | [Orange Track 2026 master list](https://orangetrackdiecast.com/2026-hot-wheels-master-list-of-all-lines/) | Working 2026 lineup labeled Updated 12/2. Publisher metadata confirms 2026-12-02. It spans premium, Silver Series, Mattel Creations/ultra-premium, basics, and extensions, with many assortment, retailer, mix, set-number, chase, color, and sale-date fields. | release year, product family/line, assortment code, retailer/channel, mix/case, set number, casting, ordinal, chase flag, product code, color, sale date, source/detail link | Current-year specialist tracker. `*` means unconfirmed; blank/upcoming rows are unknown. Mix letters are product-line-specific. Cross-check exact releases and all chase claims before verification. |
 | [Orange Track 2027 master list](https://orangetrackdiecast.com/2027-hot-wheels-master-list-of-all-lines/) | Future-year working list labeled Updated 12/22. Publisher metadata confirms 2026-12-22. It uses the same broad line structure as 2026 but still contains many blank rows alongside populated initial releases. | same fields as the 2026 list, plus explicit completeness/provisional state | Watchlist input only. Every 2027 entry is provisional until the release is supported by packaging or an authoritative announcement; starred names and blank cells must never become asserted facts. |
 
+### Review windows adopted on December 31, 2026
+
+The [retrieval record](source-reviews/2026-12-31.json) and [review notes](source-reviews/2026-12-31.md) document the original decisions. We applied the revised intervals to those same observations, preserving every retrieval date.
+
+- Renew the [2027 master list](https://orangetrackdiecast.com/2027-hot-wheels-master-list-of-all-lines/) for watchlist use through January 14, 2027. The December 31 retrieval showed the December 22 update and blank Boulevard positions. All entries remain provisional.
+- The four 30-day references are current through January 30, 2027. The weekly reminder runs on Mondays at 12:17 UTC. Claims still expire on their own deadlines between runs.
+- Media approvals and retail observations keep their separate deadlines.
+
 ## Collector identification rules supported by these pages
 
 - A regular Treasure Hunt candidate uses the low-production symbol on the vehicle; newer cards may also show the silver circle-and-flame marker behind it. These are recognition cues, not a substitute for exact release matching.
@@ -32,7 +40,7 @@ The **Observed coverage** column records what was visible at retrieval. The **Us
 ## Freshness and provisional handling
 
 1. Reject an expired source for new verified claims until its catalog entry is reviewed and re-dated.
-2. Treat current-year indexes and the 2026 master list as weekly-refresh sources. Treat the 2027 future list as a three-day watchlist source while it is changing rapidly.
+2. Review the T-Hunts index, chase car index, checklist and 2026 master list every 30 days. These pages supply leads that require independent confirmation. Review the incomplete 2027 master list every 14 days because its lineup is still changing. The historical sources retain their 90-day windows and the glossary retains its 365-day window.
 3. Absence, blank cells, `TBD`, starred names, partial future-year lists, and conflicting product codes mean `unknown` or `provisional`—never `false` or `verified`.
 4. For TH/STH/premium-chase claims, use the collector page as one source and require visible package evidence plus an independent trusted confirmation.
 5. These sources cannot support fair value, resale upside, sold-comparable counts, live availability, or production quantity on their own.
