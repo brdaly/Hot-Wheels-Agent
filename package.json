@@ -19,10 +19,10 @@
     "eval": "vitest run tests/eval-runner.test.ts"
   },
   "dependencies": {
-    "@supabase/supabase-js": "2.120.0",
+    "@supabase/supabase-js": "2.121.0",
     "@vercel/analytics": "^2.0.1",
-    "next": "16.5.0",
-    "openai": "7.69.0",
+    "next": "16.5.3",
+    "openai": "7.82.1",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "sharp": "0.35.6",
@@ -30,13 +30,13 @@
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",
-    "@playwright/test": "1.63.0",
+    "@playwright/test": "1.66.1",
     "@types/node": "^22.20.5",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "@vitest/coverage-v8": "5.1.1",
     "eslint": "^9.0.0",
-    "eslint-config-next": "16.5.0",
+    "eslint-config-next": "16.5.3",
     "typescript": "5.9.3",
     "vitest": "5.1.1"
   },
